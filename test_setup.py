@@ -82,7 +82,8 @@ def test_imports():
     packages = [
         ("openai", "Azure OpenAI SDK"),
         ("click", "CLI framework"),
-        ("dotenv", "Environment variable loader")
+        ("dotenv", "Environment variable loader"),
+        ("PIL", "Python Imaging Library (Pillow)")
     ]
     
     all_good = True
@@ -106,16 +107,72 @@ def test_imports():
         print("✅ All required packages are installed!")
         return True
 
+def test_image_support():
+    """Test if image processing works correctly"""
+    print("\n🧪 Testing image processing capabilities...")
+    print("-" * 40)
+    
+    import os  # Add this import at the top of the function
+    images_dir = "images"
+    
+    try:
+        from PIL import Image
+        
+        # Check if images directory exists
+        if os.path.exists(images_dir):
+            print(f"  ✅ Images directory found: ./{images_dir}/")
+            
+            # List available images
+            images = [f for f in os.listdir(images_dir) if f.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.webp'))]
+            if images:
+                print(f"  📸 Found {len(images)} image(s): {', '.join(images[:3])}{' ...' if len(images) > 3 else ''}")
+                
+                # Test with the first available image
+                test_image = os.path.join(images_dir, images[0])
+                try:
+                    with Image.open(test_image) as img:
+                        width, height = img.size
+                        format_name = img.format
+                        print(f"  ✅ Test image processed: {images[0]} ({width}x{height} {format_name})")
+                        
+                        # Test base64 encoding
+                        import base64
+                        with open(test_image, "rb") as f:
+                            encoded = base64.b64encode(f.read()).decode('utf-8')
+                        print(f"  ✅ Image encoding works (length: {len(encoded)} chars)")
+                        
+                except Exception as e:
+                    print(f"  ❌ Error processing image: {e}")
+                    return False
+            else:
+                print(f"  ⚠️  No images found in {images_dir}/")
+                print("  💡 Run: python create_sample_images.py to create sample images")
+        else:
+            print(f"  ⚠️  Images directory not found: ./{images_dir}/")
+            print("  💡 Create it with: mkdir images && python create_sample_images.py")
+        
+        print("  ✅ Image processing libraries are working!")
+        return True
+        
+    except Exception as e:
+        print(f"  ❌ Image processing error: {e}")
+        return False
+
 if __name__ == "__main__":
     print("Azure OpenAI CLI - Setup Test")
     print("=" * 40)
     
     imports_ok = test_imports()
     env_ok = test_environment()
+    image_ok = test_image_support()
     
     print("\n" + "=" * 40)
-    if imports_ok and env_ok:
-        print("🎉 Setup complete! Your Azure OpenAI CLI is ready to use.")
+    if imports_ok and env_ok and image_ok:
+        print("🎉 Setup complete! Your Azure OpenAI CLI with image support is ready to use.")
+        print("\n💡 Quick start:")
+        print("  • Text questions: python azure_openai_cli.py -q 'Your question'")
+        print("  • Image analysis: python azure_openai_cli.py --image path/to/image.jpg")
+        print("  • Interactive mode: python azure_openai_cli.py -i")
         sys.exit(0)
     else:
         print("❌ Setup incomplete. Please address the issues above.")
