@@ -2,6 +2,8 @@
 
 A simple command-line interface to interact with Azure OpenAI services. This CLI allows you to ask questions and get responses from Azure OpenAI models directly from your terminal. **Now with image analysis support using GPT-4 Vision!**
 
+> 🤖 **AI-Generated Application**: This application was created using **GitHub Copilot Agent mode** and **Claude Sonnet**, demonstrating the power of AI-assisted development for building complete, production-ready tools.
+
 ## Features
 
 - 🚀 Easy setup with environment variables
